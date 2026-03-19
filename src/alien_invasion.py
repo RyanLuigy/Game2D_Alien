@@ -52,15 +52,8 @@ class AlienInvasion:
                 alien.rect.y = alien.y
                 self.aliens.add(alien)
     
-    
-    def run_game(self):
-        """Cria um laço de repetição para a tela sempre ficar visível até
-        que o usuário decida fechar a janela."""
-        
-        self.create_fleet() # Cria a frota de alienígenas para ser desenhada na tela
-                
-        while True:
-            for event in pygame.event.get():
+    def event_handler(self):
+         for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     sys.exit()
                 elif event.type == pygame.KEYDOWN: # Detecta quando uma tecla é pressionada
@@ -79,7 +72,32 @@ class AlienInvasion:
                         self.ship.moving_right = False
                     elif event.key == pygame.K_LEFT: # Verifica se a tecla liberada é a seta para a esquerda
                         self.ship.moving_left = False
+    
+    def fleet_handler(self):
+        for alien in self.aliens.sprites():
+                if alien.check_edges(): # Verifica se algum alienígena atingiu a borda da tela
+                    for alien in self.aliens.sprites(): # Atualiza a posição de cada alienígena no grupo de alienígenas
+                        alien.rect.y += self.settings.fleet_drop_speed # Move cada alienígena para baixo com base na velocidade de descida da frota
+                    self.settings.fleet_direction *= -1 # Inverte a direção da frota para que os alienígenas se movam para o lado oposto na próxima atualização
+                    break # Sai do loop após encontrar o primeiro alienígena que atingiu a borda da tela
+    
+    def bullets_setup(self):
+        for bullet in self.bullets.sprites(): # Atualiza a posição de cada projétil no grupo de projéteis
+            bullet.draw_bullet() # Desenha cada projétil na tela
+                
+        self.bullets.update() # Atualiza a posição de cada projétil no grupo de projéteis
+        for bullet in self.bullets.copy(): # Verifica se algum projétil saiu da tela
+            if bullet.rect.bottom <= 0: # Se o projétil saiu da tela (parte inferior do retângulo do projétil é menor ou igual a 0)
+                self.bullets.remove(bullet) # Remove o projétil do grupo de projéteis
 
+    def run_game(self):
+        """Cria um laço de repetição para a tela sempre ficar visível até
+        que o usuário decida fechar a janela."""
+        
+        self.create_fleet() # Cria a frota de alienígenas para ser desenhada na tela
+                
+        while True:
+            self.event_handler() # Verifica os eventos de teclado e mouse para controlar a nave e disparar projéteis
             # Redesenha a tela a cada passagem pelo laço
             self.screen.fill(self.bg_color)
             
@@ -92,24 +110,13 @@ class AlienInvasion:
             # Atualiza a posição da nave com base na variável de controle
             self.ship.update() 
             
-            for bullet in self.bullets.sprites(): # Atualiza a posição de cada projétil no grupo de projéteis
-                bullet.draw_bullet() # Desenha cada projétil na tela
-                
-            self.bullets.update() # Atualiza a posição de cada projétil no grupo de projéteis
-            for bullet in self.bullets.copy(): # Verifica se algum projétil saiu da tela
-                if bullet.rect.bottom <= 0: # Se o projétil saiu da tela (parte inferior do retângulo do projétil é menor ou igual a 0)
-                    self.bullets.remove(bullet) # Remove o projétil do grupo de projéteis
+            self.bullets_setup()
 
             # Verifica se algum projétil atingiu um alienígena
             # Em caso afirmativo, remove o projétil e o alienígena atingido
             pygame.sprite.groupcollide(self.bullets, self.aliens, True, True) # Verifica as colisões entre os projéteis e os alienígenas, removendo ambos quando uma colisão é detectada
                         
-            for alien in self.aliens.sprites():
-                if alien.check_edges(): # Verifica se algum alienígena atingiu a borda da tela
-                    for alien in self.aliens.sprites(): # Atualiza a posição de cada alienígena no grupo de alienígenas
-                        alien.rect.y += self.settings.fleet_drop_speed # Move cada alienígena para baixo com base na velocidade de descida da frota
-                    self.settings.fleet_direction *= -1 # Inverte a direção da frota para que os alienígenas se movam para o lado oposto na próxima atualização
-                    break # Sai do loop após encontrar o primeiro alienígena que atingiu a borda da tela
+            self.fleet_handler() # Verifica se algum alienígena atingiu a borda da tela e, em caso afirmativo, muda a direção da frota e move os alienígenas para baixo
 
             # Torna visível a tela mais recente
             pygame.display.flip()
