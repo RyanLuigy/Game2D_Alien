@@ -8,6 +8,8 @@ from FleetManager import FleetManager
 from GameEventHandler import GameEventHandler
 from GameRenderer import GameRenderer
 
+from fast_alien import FastAlien
+
 class AlienInvasion:
     """Gerencia o jogo e seus comportamentos."""
 
@@ -23,7 +25,7 @@ class AlienInvasion:
         self.bg_color = self.settings.bg_color # Mudando a cor do plano de fundo em RGB
         
         self.bullet_manager = BulletManager(self.screen, self.settings, self.ship) # Criando uma instância da classe BulletManager para gerenciar os projéteis disparados pela nave    
-        self.fleet_manager = FleetManager(self.screen, self.settings, self.ship) # Criando uma instância da classe FleetManager para gerenciar a frota de alienígenas presente no jogo
+        self.fleet_manager = FleetManager(self.screen, self.settings, self.ship, FastAlien) # Criando uma instância da classe FleetManager para gerenciar a frota de alienígenas presente no jogo
         self.event_handler = GameEventHandler(self.ship, self.bullet_manager) # Criando uma instância da classe GameEventHandler para lidar com os eventos do jogo, como entradas do usuário e colisões
         self.renderer = GameRenderer(self.screen, self.settings, self.bg_color, self.ship, self.fleet_manager.aliens, self.bullet_manager.bullets) # Criando uma instância da classe GameRenderer para renderizar os elementos do jogo na tela
 

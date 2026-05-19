@@ -1,14 +1,17 @@
 import sys
 import pygame
 from alien import Alien
+from fast_alien import FastAlien
+from fast_alien import FastAlien
 
 class FleetManager:
     """Responsável por criar e gerenciar a frota de alienígenas."""
-    def __init__(self, screen, settings, ship) -> None:
+    def __init__(self, screen, settings, ship, alien_class=Alien) -> None:
         self.screen = screen
         self.settings = settings
         self.ship = ship
         self.aliens = pygame.sprite.Group()
+        self.alien_class = alien_class
 
     def create_fleet(self):
         """Cria uma frota de alienígenas."""
